@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatSrtTime, formatTime, parseLrc, parseSrt, parseSubtitleFile, parseTime, toLrc, toSrt } from '../src/lyrics/formats';
+import { formatSrtTime, formatTime, parseLrc, parseSrt, parseSubtitleFile, parseTime, toAss, toLrc, toSrt, toVtt } from '../src/lyrics/formats';
 import type { Entry } from '../src/lyrics/model';
 
 const song: Entry[] = [
@@ -54,7 +54,7 @@ describe('.lrc', () => {
 
 describe('.srt', () => {
   it('writes cues that end at the next row, skipping gaps', () => {
-    expect(toSrt(song, 13)).toBe(
+    expect(toSrt(song, { duration: 13 })).toBe(
       '1\n00:00:01,500 --> 00:00:04,250\n새벽의 창을 열면\n\n' +
       '2\n00:00:04,250 --> 00:00:08,000\n바람이 불어와\n\n' +
       '3\n00:00:12,000 --> 00:00:13,000\n다시 노래해\n',
@@ -74,7 +74,57 @@ describe('.srt', () => {
 
   it('round-trips through .srt and detects the format by content', () => {
     const plain = song.map(({ words: _words, ...e }) => e);
-    expect(parseSubtitleFile(toSrt(plain, 20)).entries).toEqual([...plain, { time: 17, text: '' }]);
+    expect(parseSubtitleFile(toSrt(plain, { duration: 20 })).entries).toEqual([...plain, { time: 17, text: '' }]);
     expect(parseSubtitleFile('WEBVTT\n\n00:01.000 --> 00:02.000\n하나\n').entries).toEqual([{ time: 1, text: '하나' }, { time: 2, text: '' }]);
+  });
+});
+
+describe('two-line subtitles', () => {
+  const two: Entry[] = [
+    { time: 1, text: '夜明けの窓', sub: '새벽의 창' },
+    { time: 3, text: '小さな声で', sub: '작은 목소리로' },
+  ];
+
+  it('puts the sub line under the lyric in .srt and reads it back', () => {
+    const srt = toSrt(two, { subs: true, duration: 5 });
+    expect(srt).toContain('夜明けの窓\n새벽의 창\n');
+    expect(parseSrt(srt).entries.slice(0, 2)).toEqual(two);
+  });
+
+  it('leaves the sub line out unless asked', () => {
+    expect(toSrt(two, { duration: 5 })).not.toContain('새벽의 창');
+  });
+
+  it('keeps a wrapped line in one script as one line', () => {
+    const srt = '1\n00:00:01,000 --> 00:00:02,000\n새벽의 창을\n열면\n';
+    expect(parseSrt(srt).entries[0]).toEqual({ time: 1, text: '새벽의 창을 열면' });
+  });
+
+  it('repeats the time stamp in .lrc and joins it when read', () => {
+    const lrc = toLrc(two, { subs: true });
+    expect(lrc).toBe('[00:01.00]夜明けの窓\n[00:01.00]새벽의 창\n[00:03.00]小さな声で\n[00:03.00]작은 목소리로\n');
+    expect(parseLrc(lrc).entries).toEqual(two);
+  });
+});
+
+describe('.vtt', () => {
+  it('writes a header, dotted times, escapes and word tags', () => {
+    const vtt = toVtt([{ time: 1, text: 'a<b', sub: '아래' }, ...song.slice(1)], { words: true, subs: true, duration: 13 });
+    expect(vtt.startsWith('WEBVTT\n\n00:00:01.000 --> 00:00:04.250\na&lt;b\n아래\n')).toBe(true);
+    expect(vtt).toContain('바람이 <00:00:05.000>불어와\n');
+    expect(parseSubtitleFile(vtt).entries[0]).toEqual({ time: 1, text: 'a<b', sub: '아래' });
+  });
+});
+
+describe('.ass', () => {
+  it('writes styled events with karaoke fills and a sub line', () => {
+    const ass = toAss([{ ...song[1], sub: '아래' }, song[2]], { words: true, subs: true });
+    expect(ass).toContain('[V4+ Styles]');
+    expect(ass).toContain('Dialogue: 0,0:00:04.25,0:00:08.00,Karaoke,,0,0,0,,{\\kf75}바람이 {\\kf300}불어와\n');
+    expect(ass).toContain('Dialogue: 0,0:00:04.25,0:00:08.00,Sub,,0,0,0,,아래\n');
+  });
+
+  it('swaps braces so text cannot start override codes', () => {
+    expect(toAss([{ time: 0, text: '{x}\\n' }], { duration: 2 })).toContain(',Default,,0,0,0,,｛x｝＼n\n');
   });
 });

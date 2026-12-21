@@ -115,6 +115,10 @@
             <legend class="field-label">자막에 쓸 가사</legend>
             <div id="kind-options" class="segmented" role="radiogroup"></div>
           </fieldset>
+          <fieldset id="sub-field" class="kind-field" hidden>
+            <legend class="field-label">아랫줄 <span class="optional">(두 줄 자막: 원문 아래 번역이나 발음)</span></legend>
+            <div id="sub-options" class="segmented" role="radiogroup"></div>
+          </fieldset>
 
           <ol id="lyrics-preview" class="line-preview" aria-label="나눠진 가사"></ol>
 
@@ -125,7 +129,7 @@
           <div class="import-card">
             <div>
               <p class="import-title">이미 만든 자막이 있나요?</p>
-              <p class="hint">.lrc · .srt 파일을 열어 이어서 고칠 수 있어요.</p>
+              <p class="hint">.lrc · .srt · .vtt 파일을 열어 이어서 고칠 수 있어요.</p>
             </div>
             <label class="btn btn-dark btn-medium file-btn">
               <input id="import-input" type="file" accept=".lrc,.srt,.vtt,.txt,text/plain" />
@@ -218,6 +222,18 @@
             <button class="btn btn-dark btn-small" type="button" data-shift="0.5">+0.5초</button>
             <label class="check"><input id="follow" type="checkbox" checked /> 재생 위치 따라가기</label>
           </div>
+          <div class="wave-box">
+            <div class="wave-head">
+              <span class="field-label">파형</span>
+              <span id="wave-note" class="hint">파란 선(줄)과 노란 선(단어)을 끌어서 시간을 옮겨요 · 빈 곳을 누르면 그 위치로 이동</span>
+              <div class="wave-zoom">
+                <button class="icon-btn small" type="button" data-zoom="-1" aria-label="파형 넓게 보기">−</button>
+                <button class="icon-btn small" type="button" data-zoom="1" aria-label="파형 확대">+</button>
+              </div>
+            </div>
+            <canvas id="wave" class="wave" aria-label="노래 파형과 줄 위치"></canvas>
+            <p id="wave-empty" class="wave-empty" hidden></p>
+          </div>
           <ol id="edit-list" class="edit-list"></ol>
           <div class="panel-foot">
             <button class="btn btn-primary btn-large" type="button" data-go="save"><span class="btn-label">다음: 저장</span></button>
@@ -227,7 +243,12 @@
         <!-- 5. Save -->
         <section id="step-save" class="panel" aria-labelledby="save-title" hidden>
           <h2 id="save-title" class="panel-title">저장하기</h2>
-          <p class="panel-sub">.lrc는 음악 플레이어용 가사 파일, .srt는 영상 편집·재생용 자막이에요.</p>
+          <dl class="format-guide">
+            <dt>.lrc</dt><dd>음악 플레이어용 가사 파일</dd>
+            <dt>.srt</dt><dd>영상 편집·재생용 자막 (가장 널리 쓰여요)</dd>
+            <dt>.vtt</dt><dd>웹 영상·유튜브 업로드용 자막</dd>
+            <dt>.ass</dt><dd>글꼴·색이 들어간 자막, 단어별 가라오케 효과</dd>
+          </dl>
           <div class="form-grid">
             <label class="field-label" for="save-name">파일 이름</label>
             <input id="save-name" class="input" type="text" autocomplete="off" />
@@ -236,16 +257,23 @@
             <label class="field-label" for="save-artist">가수 <span class="optional">(선택, .lrc에 기록)</span></label>
             <input id="save-artist" class="input" type="text" autocomplete="off" />
           </div>
-          <label class="check"><input id="save-words" type="checkbox" checked /> <span id="save-words-label">단어별 시간 넣기 (.lrc 가라오케)</span></label>
+          <div class="save-options">
+            <label class="check"><input id="save-words" type="checkbox" checked /> <span id="save-words-label">단어별 시간 넣기</span></label>
+            <label class="check"><input id="save-subs" type="checkbox" checked /> <span id="save-subs-label">아랫줄 넣기 (두 줄 자막)</span></label>
+          </div>
           <div class="btn-row">
-            <button id="save-lrc" class="btn btn-primary btn-large" type="button"><span class="btn-label">.lrc 저장</span></button>
-            <button id="save-srt" class="btn btn-primary btn-large" type="button"><span class="btn-label">.srt 저장</span></button>
+            <button class="btn btn-primary btn-large" type="button" data-save="lrc"><span class="btn-label">.lrc 저장</span></button>
+            <button class="btn btn-primary btn-large" type="button" data-save="srt"><span class="btn-label">.srt 저장</span></button>
+            <button class="btn btn-primary btn-large" type="button" data-save="vtt"><span class="btn-label">.vtt 저장</span></button>
+            <button class="btn btn-primary btn-large" type="button" data-save="ass"><span class="btn-label">.ass 저장</span></button>
           </div>
           <div class="row-between preview-head">
             <span class="field-label">미리보기</span>
             <div class="segmented small" role="tablist" aria-label="미리볼 형식">
               <button class="seg" type="button" role="tab" data-format="lrc" aria-selected="true">.lrc</button>
               <button class="seg" type="button" role="tab" data-format="srt" aria-selected="false">.srt</button>
+              <button class="seg" type="button" role="tab" data-format="vtt" aria-selected="false">.vtt</button>
+              <button class="seg" type="button" role="tab" data-format="ass" aria-selected="false">.ass</button>
             </div>
           </div>
           <pre id="save-preview" class="code-preview" tabindex="0"></pre>
@@ -268,6 +296,7 @@
         <div class="lyric-preview" aria-live="off">
           <p class="live-label">미리보기</p>
           <p id="pv-current" class="pv-current"></p>
+          <p id="pv-sub" class="pv-sub"></p>
           <p id="pv-next" class="pv-next"></p>
         </div>
         <div class="shortcuts">

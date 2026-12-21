@@ -1,9 +1,10 @@
 import './styles.css';
-import { decodeText, formatTime, parseSubtitleFile, parseTime, safeFileName, toLrc, toSrt } from './lyrics/formats';
+import { decodeText, formatTime, parseSubtitleFile, parseTime, safeFileName, toAss, toLrc, toSrt, toVtt, type ExportOptions } from './lyrics/formats';
 import { activeIndex, hasWordTimes, lineEnd, shiftEntry, sortedEntries, type Entry, type WordUnit } from './lyrics/model';
 import { LYRIC_KIND_LABELS, splitLyrics, type LyricKind } from './lyrics/split';
 import { LineTimer, WordTimer } from './lyrics/timer';
 import { FilePlayer, parseYouTubeId, YouTubePlayer, type Player, type PlayerEvents } from './player';
+import { decodePeaks, WaveformView } from './waveform';
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 
@@ -17,6 +18,8 @@ interface Saved {
   kind: LyricKind;
   entries: Entry[];
   unit: WordUnit;
+  /** Which version of the lyrics goes on the second line, for two-line subtitles. */
+  subKind: LyricKind | 'none';
   sourceName: string;
   youtubeId: string | null;
   title: string;
@@ -30,6 +33,7 @@ const state: Saved = {
   kind: 'original',
   entries: [],
   unit: 'word',
+  subKind: 'none',
   sourceName: '',
   youtubeId: null,
   title: '',
@@ -40,7 +44,8 @@ let step: Step = 'song';
 let player: Player | null = null;
 let session: { kind: 'line'; timer: LineTimer } | { kind: 'word'; timer: WordTimer } | null = null;
 let syncMode: 'line' | 'word' = 'line';
-let previewFormat: 'lrc' | 'srt' = 'lrc';
+type Format = 'lrc' | 'srt' | 'vtt' | 'ass';
+let previewFormat: Format = 'lrc';
 const expanded = new Set<number>();
 
 // ---------- Small helpers ----------
@@ -86,6 +91,24 @@ function timedPrefix(): number | null {
   return timed.length;
 }
 const timedLines = () => state.entries.filter((e) => e.text);
+
+/** Puts the chosen second-line lyrics under each timed line, matching them line by line. */
+function applySubs(entries: Entry[]): Entry[] {
+  if (state.subKind === 'none') return entries;
+  const subs = lyricLists()[state.subKind];
+  const lines = chosenLines();
+  if (!subs) return entries;
+  let k = 0;
+  for (const entry of entries) {
+    if (!entry.text) continue;
+    if (entry.text !== lines[k]) break;
+    const sub = subs[k++];
+    if (sub && sub !== entry.text) entry.sub = sub;
+    else delete entry.sub;
+  }
+  return entries;
+}
+const hasSubs = () => state.entries.some((e) => e.text && e.sub);
 
 function download(text: string, name: string) {
   const a = document.createElement('a');
@@ -169,6 +192,8 @@ function setPlayer(next: Player | null) {
   player?.destroy();
   player = next;
   player?.setRate(Number($<HTMLSelectElement>('pb-rate').value));
+  waveform.peaks = null;
+  waveNote = next instanceof YouTubePlayer ? '유튜브 영상은 소리를 읽을 수 없어 파형이 없어요. 줄 표시는 끌어서 옮길 수 있어요.' : next ? '파형을 그리는 중이에요…' : '노래를 넣으면 파형이 보여요.';
   updateNav();
   updatePlayButton();
 }
@@ -193,6 +218,11 @@ async function loadFile(file: File) {
     return;
   }
   setPlayer(next);
+  decodePeaks(file).then((peaks) => {
+    if (player !== next) return;
+    waveform.peaks = peaks;
+    waveNote = '';
+  }).catch(() => { if (player === next) waveNote = '이 파일은 파형을 그리지 못했어요. 줄 표시는 끌어서 옮길 수 있어요.'; });
   state.sourceName = next.title;
   state.youtubeId = null;
   $('media-file-name').textContent = file.name;
@@ -276,6 +306,23 @@ function renderLyrics() {
     button.addEventListener('click', () => { state.kind = kind; persist(); renderLyrics(); updateNav(); });
     return button;
   }));
+  const subKinds = kinds.filter((k) => k !== state.kind);
+  if (state.subKind !== 'none' && !subKinds.includes(state.subKind)) state.subKind = 'none';
+  $('sub-field').hidden = !subKinds.length;
+  $('sub-options').replaceChildren(...(['none', ...subKinds] as (LyricKind | 'none')[]).map((kind) => {
+    const button = el('button', 'seg', kind === 'none' ? '없음' : LYRIC_KIND_LABELS[kind]);
+    button.type = 'button';
+    button.setAttribute('role', 'radio');
+    button.setAttribute('aria-checked', String(kind === state.subKind));
+    button.addEventListener('click', () => {
+      state.subKind = kind;
+      if (kind === 'none') for (const entry of state.entries) delete entry.sub;
+      else applySubs(state.entries);
+      persist();
+      renderLyrics();
+    });
+    return button;
+  }));
   const lines = chosenLines();
   $('lyrics-count').textContent = lines.length ? `${lines.length}줄` : '';
   const preview = $('lyrics-preview');
@@ -308,6 +355,7 @@ importInput.addEventListener('change', async () => {
   state.entries = parsed.entries;
   state.rawLyrics = parsed.entries.filter((e) => e.text).map((e) => e.text).join('\n');
   state.kind = 'original';
+  state.subKind = 'none';
   state.title = parsed.title ?? state.title;
   state.artist = parsed.artist ?? state.artist;
   state.sourceName = state.sourceName || file.name.replace(/\.[^.]+$/, '');
@@ -391,7 +439,7 @@ function startLineSession(from: number | 'start' | 'resume') {
   if (from === 'resume') seekTo = timer.lastTime;
   else if (typeof from === 'number') seekTo = timer.restartFrom(from);
   session = { kind: 'line', timer };
-  state.entries = timer.entries;
+  state.entries = applySubs(timer.entries);
   player.seek(seekTo);
   player.play();
   renderSync();
@@ -409,7 +457,7 @@ $('line-list').addEventListener('click', (e) => {
   if (timer) {
     if (index > timer.done) return;
     player?.seek(timer.restartFrom(index));
-    state.entries = timer.entries;
+    state.entries = applySubs(timer.entries);
     renderSync();
     return;
   }
@@ -428,7 +476,7 @@ function lineAction(action: 'tap' | 'gap' | 'undo') {
     const from = timer.undo();
     if (from !== null) player.seek(from);
   }
-  state.entries = timer.entries;
+  state.entries = applySubs(timer.entries);
   persist();
   renderLineSync();
 }
@@ -523,7 +571,7 @@ function stopSession(message?: string) {
   player?.pause();
   if (session.kind === 'line') {
     const timer = session.timer;
-    state.entries = timer.entries;
+    state.entries = applySubs(timer.entries);
     toast(message ? `${message} ${timer.done}줄을 맞췄어요.` : `${timer.done}줄을 맞췄어요. 4단계에서 다듬을 수 있어요.`);
   } else {
     state.entries = session.timer.stop();
@@ -541,6 +589,7 @@ const editList = $('edit-list');
 
 function renderEdit() {
   const entries = state.entries;
+  const showSubs = state.subKind !== 'none' || hasSubs();
   editList.replaceChildren(...entries.map((entry, i) => {
     const item = el('li', entry.text ? 'edit-item' : 'edit-item gap');
     item.dataset.index = String(i);
@@ -604,6 +653,16 @@ function renderEdit() {
     more.append(menu);
     row.append(play, time, nudges, text, more);
     item.append(row);
+    if (entry.text && showSubs) {
+      const subRow = el('div', 'edit-sub');
+      const input = el('input', 'input');
+      input.value = entry.sub ?? '';
+      input.placeholder = '아랫줄 (번역·발음, 비워 두면 한 줄)';
+      input.dataset.act = 'sub';
+      input.setAttribute('aria-label', `${i + 1}번째 줄 아랫줄`);
+      subRow.append(el('span', 'edit-sub-label', '아랫줄'), input);
+      item.append(subRow);
+    }
     if (expanded.has(i) && entry.words?.length) {
       const words = el('div', 'word-times');
       entry.words.forEach((word, w) => {
@@ -699,6 +758,10 @@ editList.addEventListener('change', (e) => {
     if (text === entry.text) return;
     entry.text = text;
     delete entry.words;
+  } else if (input.dataset.act === 'sub') {
+    const sub = input.value.trim();
+    if (sub) entry.sub = sub;
+    else delete entry.sub;
   } else if (input.dataset.act === 'word-time') {
     const word = entry.words?.[Number(input.dataset.word)];
     if (!word) return;
@@ -734,6 +797,28 @@ function updateEditActive(time: number) {
   if (item && $<HTMLInputElement>('follow').checked && player && !player.paused && !editing) item.scrollIntoView({ block: 'center', behavior: 'smooth' });
 }
 
+// Waveform
+
+let waveNote = '노래를 넣으면 파형이 보여요.';
+const waveform = new WaveformView($<HTMLCanvasElement>('wave'), {
+  getTime: () => player?.currentTime ?? 0,
+  isPlaying: () => !!player && !player.paused,
+  getEntries: () => state.entries,
+  seek: (time) => player?.seek(time),
+  onMove: (index, word, time) => {
+    const entry = state.entries[index];
+    if (!entry) return;
+    if (word === null) shiftEntry(entry, time - entry.time);
+    else if (entry.words?.[word]) entry.words[word].time = time;
+    const input = editList.querySelector<HTMLInputElement>(`[data-index="${index}"] .edit-row .time`);
+    if (input && word === null) input.value = formatTime(entry.time);
+  },
+  onDrop: () => changed(),
+});
+for (const button of document.querySelectorAll<HTMLButtonElement>('[data-zoom]')) {
+  button.addEventListener('click', () => waveform.zoom(Number(button.dataset.zoom) as 1 | -1));
+}
+
 // ---------- 5. Save ----------
 
 const saveName = $<HTMLInputElement>('save-name');
@@ -741,10 +826,23 @@ const saveTitle = $<HTMLInputElement>('save-title-input');
 const saveArtist = $<HTMLInputElement>('save-artist');
 const saveWords = $<HTMLInputElement>('save-words');
 
-function lrcText() {
-  return toLrc(state.entries, { words: saveWords.checked, title: state.title, artist: state.artist });
+const saveSubs = $<HTMLInputElement>('save-subs');
+
+function exportText(format: Format): string {
+  const options: ExportOptions = {
+    words: saveWords.checked && !saveWords.disabled,
+    subs: saveSubs.checked && !saveSubs.disabled,
+    title: state.title,
+    artist: state.artist,
+    duration: player?.duration ?? 0,
+  };
+  switch (format) {
+    case 'lrc': return toLrc(state.entries, options);
+    case 'srt': return toSrt(state.entries, options);
+    case 'vtt': return toVtt(state.entries, options);
+    case 'ass': return toAss(state.entries, options);
+  }
 }
-function srtText() { return toSrt(state.entries, player?.duration ?? 0); }
 
 function renderSave() {
   if (!saveName.value) saveName.value = safeFileName(state.sourceName || state.title || '가사');
@@ -753,28 +851,33 @@ function renderSave() {
   const karaoke = state.entries.filter(hasWordTimes).length;
   saveWords.disabled = !karaoke;
   $('save-words-label').textContent = karaoke
-    ? `단어별 시간 넣기 (.lrc 가라오케, ${karaoke}줄)`
+    ? `단어별 시간 넣기 (.lrc · .vtt · .ass 가라오케, ${karaoke}줄)`
     : '단어별 시간 넣기 (단어별 싱크를 맞춘 줄이 없어요)';
+  const subs = state.entries.filter((e) => e.text && e.sub).length;
+  saveSubs.disabled = !subs;
+  $('save-subs-label').textContent = subs
+    ? `아랫줄 넣기 (두 줄 자막, ${subs}줄)`
+    : '아랫줄 넣기 (2단계에서 아랫줄 가사를 고르면 쓸 수 있어요)';
   for (const button of document.querySelectorAll<HTMLButtonElement>('[data-format]')) {
     button.setAttribute('aria-selected', String(button.dataset.format === previewFormat));
   }
-  $('save-preview').textContent = previewFormat === 'lrc' ? lrcText() : srtText();
+  $('save-preview').textContent = exportText(previewFormat);
 }
 
 saveTitle.addEventListener('input', () => { state.title = saveTitle.value; persist(); renderSave(); });
 saveArtist.addEventListener('input', () => { state.artist = saveArtist.value; persist(); renderSave(); });
 saveWords.addEventListener('change', renderSave);
+saveSubs.addEventListener('change', renderSave);
 for (const button of document.querySelectorAll<HTMLButtonElement>('[data-format]')) {
-  button.addEventListener('click', () => { previewFormat = button.dataset.format as 'lrc' | 'srt'; renderSave(); });
+  button.addEventListener('click', () => { previewFormat = button.dataset.format as Format; renderSave(); });
 }
-$('save-lrc').addEventListener('click', () => {
-  download(lrcText(), `${safeFileName(saveName.value)}.lrc`);
-  toast('.lrc 파일을 저장했어요.');
-});
-$('save-srt').addEventListener('click', () => {
-  download(srtText(), `${safeFileName(saveName.value)}.srt`);
-  toast('.srt 파일을 저장했어요.');
-});
+for (const button of document.querySelectorAll<HTMLButtonElement>('[data-save]')) {
+  button.addEventListener('click', () => {
+    const format = button.dataset.save as Format;
+    download(exportText(format), `${safeFileName(saveName.value)}.${format}`);
+    toast(`.${format} 파일을 저장했어요.`);
+  });
+}
 
 // ---------- Player bar ----------
 
@@ -807,6 +910,7 @@ $<HTMLSelectElement>('pb-rate').addEventListener('change', (e) => player?.setRat
 
 const pvCurrent = $('pv-current');
 const pvNext = $('pv-next');
+const pvSub = $('pv-sub');
 let previewKey = '';
 
 function updatePreview(time: number) {
@@ -815,13 +919,14 @@ function updatePreview(time: number) {
   const entry = entries[index];
   const showing = entry && entry.text && time < lineEnd(entries, index, player?.duration ?? 0) ? entry : null;
   const next = entries.slice(index + 1).find((e) => e.text);
-  const key = `${index}|${showing?.text}|${showing?.words?.map((w) => w.time).join(',')}|${next?.text}`;
+  const key = `${index}|${showing?.text}|${showing?.sub}|${showing?.words?.map((w) => w.time).join(',')}|${next?.text}`;
   if (key !== previewKey) {
     previewKey = key;
     if (!showing) pvCurrent.replaceChildren(el('span', 'pv-rest', entries.length ? '♪' : '맞춘 가사가 여기 보여요'));
     else if (hasWordTimes(showing)) pvCurrent.replaceChildren(...showing.words!.map((w) => el('span', 'kw', w.text)));
     else pvCurrent.replaceChildren(el('span', 'kw whole', showing.text));
     pvNext.textContent = next?.text ?? '';
+    pvSub.textContent = showing?.sub ?? '';
   }
   if (showing && hasWordTimes(showing)) {
     const words = showing.words!;
@@ -887,12 +992,18 @@ function frame() {
   lastShownTime = time;
   if (session && player) {
     if (session.timer.rewindTo(time)) {
-      if (session.kind === 'line') state.entries = session.timer.entries;
+      if (session.kind === 'line') state.entries = applySubs(session.timer.entries);
       renderSync();
     }
   }
   updatePreview(time);
   updateEditActive(time);
+  if (step === 'edit') {
+    waveform.draw();
+    const empty = $('wave-empty');
+    if (empty.textContent !== waveNote) empty.textContent = waveNote;
+    empty.hidden = !waveNote;
+  }
   requestAnimationFrame(frame);
 }
 

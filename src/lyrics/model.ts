@@ -9,6 +9,8 @@ export interface Entry {
   time: number;
   text: string;
   words?: Word[];
+  /** Second line under the lyric, such as a translation, for two-line subtitles. */
+  sub?: string;
 }
 
 export type WordUnit = 'word' | 'char';
