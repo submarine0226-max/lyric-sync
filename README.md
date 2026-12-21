@@ -35,5 +35,5 @@ npm run build    # dist/ (Vercel은 Vite 프로젝트로 자동 인식)
 
 ## 배포
 
-GitHub `main` 브랜치에 push하면 Vercel이 자동으로 배포해요: https://lyric-sync-rosy.vercel.app
+GitHub `main` 브랜치에 push하면 Vercel이 자동으로 배포해요: https://jamak-sync.vercel.app
 다른 브랜치를 push하면 미리보기 주소가 따로 만들어져요.
