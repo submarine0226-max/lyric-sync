@@ -3,23 +3,23 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="무료 온라인 자막 만들기. 노래를 들으며 줄이 시작될 때마다 Space를 누르면 .lrc 가사 파일과 .srt 자막이 만들어져요. 단어별 가라오케 싱크, 기존 자막 수정까지 설치·회원가입 없이 브라우저에서." />
+    <meta name="description" content="Tapline(탭라인) · 무료 온라인 자막 만들기. 노래를 들으며 줄이 시작될 때마다 Space를 누르면 .lrc 가사 파일과 .srt 자막이 만들어져요. 단어별 가라오케 싱크, 기존 자막 수정까지 설치·회원가입 없이 브라우저에서." />
     <meta name="theme-color" content="#101014" />
-    <title>자막싱크 · 노래 들으며 자막 만들기</title>
-    <link rel="canonical" href="https://jamak-sync.vercel.app/" />
+    <title>Tapline · 노래 들으며 자막 만들기</title>
+    <link rel="canonical" href="https://tapline-app.vercel.app/" />
     <meta name="google-site-verification" content="RMOilxVDbkq3iGuNQGdempY02G2vVJdvbmJ7oHcTImk" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="자막싱크" />
+    <meta property="og:site_name" content="Tapline" />
     <meta property="og:locale" content="ko_KR" />
-    <meta property="og:url" content="https://jamak-sync.vercel.app/" />
-    <meta property="og:title" content="자막싱크 · 노래 들으며 자막 만들기" />
+    <meta property="og:url" content="https://tapline-app.vercel.app/" />
+    <meta property="og:title" content="Tapline · 노래 들으며 자막 만들기" />
     <meta property="og:description" content="노래를 들으며 Space만 누르면 .lrc / .srt 자막이 완성돼요. 단어별 가라오케 싱크와 시간 미세 조정까지, 무료로." />
-    <meta property="og:image" content="https://jamak-sync.vercel.app/og.png" />
+    <meta property="og:image" content="https://tapline-app.vercel.app/og.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="자막싱크: 시간이 맞춰진 가사 줄 목록" />
+    <meta property="og:image:alt" content="Tapline: 시간이 맞춰진 가사 줄 목록" />
     <meta name="twitter:card" content="summary_large_image" />
 
     <script type="application/ld+json">
@@ -28,9 +28,10 @@
         "@graph": [
           {
             "@type": "WebApplication",
-            "name": "자막싱크",
-            "url": "https://jamak-sync.vercel.app/",
-            "image": "https://jamak-sync.vercel.app/og.png",
+            "name": "Tapline",
+            "alternateName": "탭라인",
+            "url": "https://tapline-app.vercel.app/",
+            "image": "https://tapline-app.vercel.app/og.png",
             "description": "노래를 들으며 줄이 시작될 때마다 키를 누르면 시간이 맞춰진 .lrc 가사 파일과 .srt 자막이 만들어지는 무료 웹앱",
             "applicationCategory": "MultimediaApplication",
             "operatingSystem": "Web",
@@ -41,9 +42,9 @@
           {
             "@type": "FAQPage",
             "mainEntity": [
-              { "@type": "Question", "name": "자막싱크는 무료인가요?", "acceptedAnswer": { "@type": "Answer", "text": "네, 무료예요. 회원가입이나 설치 없이 브라우저에서 바로 쓸 수 있어요." } },
+              { "@type": "Question", "name": "Tapline은 무료인가요?", "acceptedAnswer": { "@type": "Answer", "text": "네, 무료예요. 회원가입이나 설치 없이 브라우저에서 바로 쓸 수 있어요." } },
               { "@type": "Question", "name": "음악 파일이나 가사가 서버로 올라가나요?", "acceptedAnswer": { "@type": "Answer", "text": "아니요. 음악 파일과 가사는 내 브라우저 안에서만 쓰이고 어디에도 보내지 않아요. 유튜브 링크를 쓰면 영상 재생만 유튜브 플레이어가 맡아요." } },
-              { "@type": "Question", "name": ".lrc와 .srt는 어떻게 다른가요?", "acceptedAnswer": { "@type": "Answer", "text": ".lrc는 음악 플레이어에서 가사를 띄우는 가사 파일이고, .srt는 영상 편집 프로그램과 동영상 플레이어에서 쓰는 자막 파일이에요. 자막싱크는 둘 다 저장할 수 있어요." } },
+              { "@type": "Question", "name": ".lrc와 .srt는 어떻게 다른가요?", "acceptedAnswer": { "@type": "Answer", "text": ".lrc는 음악 플레이어에서 가사를 띄우는 가사 파일이고, .srt는 영상 편집 프로그램과 동영상 플레이어에서 쓰는 자막 파일이에요. Tapline은 둘 다 저장할 수 있어요." } },
               { "@type": "Question", "name": "유튜브 영상으로도 만들 수 있나요?", "acceptedAnswer": { "@type": "Answer", "text": "네. 유튜브 링크를 붙여넣으면 페이지 안에서 재생하면서 싱크를 맞출 수 있어요. 시간은 음악 파일을 쓸 때 더 정확해요." } },
               { "@type": "Question", "name": "노래방처럼 단어마다 시간을 맞출 수 있나요?", "acceptedAnswer": { "@type": "Answer", "text": "네. 줄 시간을 맞춘 뒤 단어별 싱크에서 단어나 글자가 불릴 때마다 Space를 누르면, 단어별 시간이 들어간 가라오케 형식 .lrc로 저장돼요." } },
               { "@type": "Question", "name": "이미 만든 자막 파일을 고칠 수 있나요?", "acceptedAnswer": { "@type": "Answer", "text": "네. .lrc, .srt, .vtt 파일을 열어 시간을 다듬고 다시 저장할 수 있어요." } }
@@ -56,7 +57,7 @@
   </head>
   <body>
     <header class="topbar">
-      <h1 class="brand"><span class="brand-mark" aria-hidden="true"></span><span>자막싱크</span><span class="visually-hidden"> · 노래 들으며 자막 만들기</span></h1>
+      <h1 class="brand"><span class="brand-mark" aria-hidden="true"></span><span>Tapline</span><span class="visually-hidden"> · 노래 들으며 자막 만들기</span></h1>
       <p class="privacy">가사와 음악 파일은 이 브라우저 밖으로 나가지 않아요</p>
       <button id="reset" class="btn btn-ghost btn-small" type="button">새로 시작</button>
     </header>
@@ -283,8 +284,8 @@
 
     <section class="about" aria-labelledby="about-title">
       <div class="about-intro">
-        <h2 id="about-title">자막싱크로 노래 자막을 쉽게 만들어요</h2>
-        <p>자막싱크는 노래를 들으며 가사 자막을 만드는 무료 웹사이트예요. 가사를 붙여넣고 노래를 들으면서 줄이 시작될 때마다 <kbd>Space</kbd>를 누르면, 시간이 맞춰진 <b>.lrc 가사 파일</b>과 <b>.srt 자막 파일</b>이 만들어져요. 좋아하는 노래의 가사 싱크를 맞추거나, 영상에 넣을 노래 자막을 만들 때 써 보세요.</p>
+        <h2 id="about-title">Tapline으로 노래 자막을 쉽게 만들어요</h2>
+        <p>Tapline은 노래를 들으며 가사 자막을 만드는 무료 웹사이트예요. 가사를 붙여넣고 노래를 들으면서 줄이 시작될 때마다 <kbd>Space</kbd>를 누르면, 시간이 맞춰진 <b>.lrc 가사 파일</b>과 <b>.srt 자막 파일</b>이 만들어져요. 좋아하는 노래의 가사 싱크를 맞추거나, 영상에 넣을 노래 자막을 만들 때 써 보세요.</p>
       </div>
 
       <h2 class="about-heading">사용 방법</h2>
@@ -297,9 +298,9 @@
 
       <h2 class="about-heading">자주 묻는 질문</h2>
       <div class="faq">
-        <div><h3>자막싱크는 무료인가요?</h3><p>네, 무료예요. 회원가입이나 설치 없이 브라우저에서 바로 쓸 수 있어요.</p></div>
+        <div><h3>Tapline은 무료인가요?</h3><p>네, 무료예요. 회원가입이나 설치 없이 브라우저에서 바로 쓸 수 있어요.</p></div>
         <div><h3>음악 파일이나 가사가 서버로 올라가나요?</h3><p>아니요. 음악 파일과 가사는 내 브라우저 안에서만 쓰이고 어디에도 보내지 않아요. 유튜브 링크를 쓰면 영상 재생만 유튜브 플레이어가 맡아요.</p></div>
-        <div><h3>.lrc와 .srt는 어떻게 다른가요?</h3><p>.lrc는 음악 플레이어에서 가사를 띄우는 가사 파일이고, .srt는 영상 편집 프로그램과 동영상 플레이어에서 쓰는 자막 파일이에요. 자막싱크는 둘 다 저장할 수 있어요.</p></div>
+        <div><h3>.lrc와 .srt는 어떻게 다른가요?</h3><p>.lrc는 음악 플레이어에서 가사를 띄우는 가사 파일이고, .srt는 영상 편집 프로그램과 동영상 플레이어에서 쓰는 자막 파일이에요. Tapline은 둘 다 저장할 수 있어요.</p></div>
         <div><h3>유튜브 영상으로도 만들 수 있나요?</h3><p>네. 유튜브 링크를 붙여넣으면 페이지 안에서 재생하면서 싱크를 맞출 수 있어요. 시간은 음악 파일을 쓸 때 더 정확해요.</p></div>
         <div><h3>노래방처럼 단어마다 시간을 맞출 수 있나요?</h3><p>네. 줄 시간을 맞춘 뒤 단어별 싱크에서 단어나 글자가 불릴 때마다 Space를 누르면, 단어별 시간이 들어간 가라오케 형식 .lrc로 저장돼요.</p></div>
         <div><h3>이미 만든 자막 파일을 고칠 수 있나요?</h3><p>네. .lrc, .srt, .vtt 파일을 열어 시간을 다듬고 다시 저장할 수 있어요.</p></div>

@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://jamak-sync.vercel.app/sitemap.xml
+Sitemap: https://tapline-app.vercel.app/sitemap.xml

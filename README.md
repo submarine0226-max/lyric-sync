@@ -1,4 +1,4 @@
-# 자막싱크
+# Tapline
 
 노래를 들으며 줄이 시작될 때마다 키를 누르면 `.lrc` / `.srt` 가사 자막이 만들어지는 웹사이트.
 소리결의 '자막 만들기'를 별도 사이트로 키운 것. 기획은 [PROJECT_BRIEF.txt](PROJECT_BRIEF.txt).
@@ -35,5 +35,5 @@ npm run build    # dist/ (Vercel은 Vite 프로젝트로 자동 인식)
 
 ## 배포
 
-GitHub `main` 브랜치에 push하면 Vercel이 자동으로 배포해요: https://jamak-sync.vercel.app
+GitHub `main` 브랜치에 push하면 Vercel이 자동으로 배포해요: https://tapline-app.vercel.app
 다른 브랜치를 push하면 미리보기 주소가 따로 만들어져요.
