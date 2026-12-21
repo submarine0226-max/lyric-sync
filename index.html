@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="노래를 들으며 줄이 시작될 때마다 키를 누르면 .lrc / .srt 가사 자막이 만들어져요." />
+    <meta name="theme-color" content="#101014" />
+    <title>가사싱크 · 노래 들으며 가사 자막 만들기</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark" aria-hidden="true"></span><span>가사싱크</span></div>
+      <p class="privacy">가사와 음악 파일은 이 브라우저 밖으로 나가지 않아요</p>
+      <button id="reset" class="btn btn-ghost btn-small" type="button">새로 시작</button>
+    </header>
+
+    <nav class="steps" aria-label="작업 단계">
+      <button class="step" type="button" data-step="song"><span class="step-no">1</span>노래 넣기</button>
+      <button class="step" type="button" data-step="lyrics"><span class="step-no">2</span>가사 붙여넣기</button>
+      <button class="step" type="button" data-step="sync"><span class="step-no">3</span>싱크 맞추기</button>
+      <button class="step" type="button" data-step="edit"><span class="step-no">4</span>시간 다듬기</button>
+      <button class="step" type="button" data-step="save"><span class="step-no">5</span>저장</button>
+    </nav>
+
+    <div class="layout">
+      <main class="work">
+        <!-- 1. Song -->
+        <section id="step-song" class="panel" aria-labelledby="song-title">
+          <h1 id="song-title" class="panel-title">노래를 넣어 주세요</h1>
+          <p class="panel-sub">내 음악 파일을 올리거나 유튜브 링크를 붙여넣어요.</p>
+
+          <label id="drop" class="drop">
+            <input id="file-input" type="file" accept="audio/*,video/*,.mp3,.m4a,.wav,.flac,.ogg,.opus,.aac" />
+            <span class="drop-icon" aria-hidden="true">♪</span>
+            <span class="drop-main">음악 파일을 끌어다 놓거나 눌러서 고르기</span>
+            <span class="drop-sub">mp3 · m4a · wav · flac · ogg</span>
+          </label>
+
+          <div class="divider"><span>또는</span></div>
+
+          <form id="youtube-form" class="inline-form">
+            <label for="youtube-url" class="field-label">유튜브 링크</label>
+            <div class="inline-row">
+              <input id="youtube-url" class="input" type="url" inputmode="url" placeholder="https://www.youtube.com/watch?v=..." autocomplete="off" />
+              <button class="btn btn-primary btn-medium" type="submit"><span class="btn-label">열기</span></button>
+            </div>
+            <p class="hint">유튜브 영상은 이 페이지 안의 플레이어로 재생돼요. 음악 파일이 시간이 더 정확해요.</p>
+          </form>
+
+          <div class="panel-foot">
+            <button class="btn btn-primary btn-large" type="button" data-go="lyrics" id="song-next" disabled><span class="btn-label">다음: 가사 붙여넣기</span></button>
+          </div>
+        </section>
+
+        <!-- 2. Lyrics -->
+        <section id="step-lyrics" class="panel" aria-labelledby="lyrics-title" hidden>
+          <h1 id="lyrics-title" class="panel-title">가사를 붙여넣어 주세요</h1>
+          <p class="panel-sub">한 줄에 한 소절씩. 원문·발음·번역이 섞여 있으면 자동으로 나눠요.</p>
+
+          <textarea id="lyrics-text" class="textarea" rows="10" spellcheck="false" placeholder="한 줄에 한 소절씩 붙여넣어 주세요"></textarea>
+          <div class="row-between">
+            <button id="lyrics-example" class="btn btn-ghost btn-small" type="button">예시 가사 넣어 보기</button>
+            <span id="lyrics-count" class="hint"></span>
+          </div>
+
+          <fieldset id="kind-field" class="kind-field" hidden>
+            <legend class="field-label">자막에 쓸 가사</legend>
+            <div id="kind-options" class="segmented" role="radiogroup"></div>
+          </fieldset>
+
+          <ol id="lyrics-preview" class="line-preview" aria-label="나눠진 가사"></ol>
+
+          <div class="panel-foot">
+            <button class="btn btn-primary btn-large" type="button" data-go="sync" id="lyrics-next" disabled><span class="btn-label">다음: 싱크 맞추기</span></button>
+          </div>
+
+          <div class="import-card">
+            <div>
+              <p class="import-title">이미 만든 자막이 있나요?</p>
+              <p class="hint">.lrc · .srt 파일을 열어 이어서 고칠 수 있어요.</p>
+            </div>
+            <label class="btn btn-dark btn-medium file-btn">
+              <input id="import-input" type="file" accept=".lrc,.srt,.vtt,.txt,text/plain" />
+              <span class="btn-label">자막 파일 열기</span>
+            </label>
+          </div>
+        </section>
+
+        <!-- 3. Sync -->
+        <section id="step-sync" class="panel" aria-labelledby="sync-title" hidden>
+          <div class="row-between">
+            <h1 id="sync-title" class="panel-title">싱크 맞추기</h1>
+            <div class="segmented small" role="tablist" aria-label="싱크 방식">
+              <button id="tab-line" class="seg" type="button" role="tab" aria-selected="true">줄 단위</button>
+              <button id="tab-word" class="seg" type="button" role="tab" aria-selected="false">단어별</button>
+            </div>
+          </div>
+
+          <!-- Line mode -->
+          <div id="line-mode">
+            <div id="line-idle">
+              <p class="panel-sub">노래를 들으며 각 줄이 <b>시작될 때</b> <kbd>Space</kbd>를 눌러요. 간주가 시작되면 <kbd>G</kbd>, 잘못 눌렀으면 <kbd>Z</kbd>.</p>
+              <div class="btn-row">
+                <button id="line-start" class="btn btn-primary btn-large" type="button"><span class="btn-label">처음부터 재생하며 시작</span></button>
+                <button id="line-resume" class="btn btn-dark btn-large" type="button" hidden><span class="btn-label">이어서 하기</span></button>
+              </div>
+              <p id="line-warning" class="hint warn" hidden></p>
+            </div>
+
+            <div id="line-live" class="live" hidden>
+              <p id="line-count" class="live-count"></p>
+              <p class="live-label">지금 줄</p>
+              <p id="line-current" class="live-current"></p>
+              <p class="live-label">다음 줄</p>
+              <p id="line-next" class="live-next"></p>
+              <button id="line-tap" class="btn btn-primary btn-xlarge btn-block" type="button"><span class="btn-label">지금 시작해요 <kbd>Space</kbd></span></button>
+              <div class="btn-row equal">
+                <button id="line-gap" class="btn btn-dark btn-medium" type="button"><span class="btn-label">간주 <kbd>G</kbd></span></button>
+                <button id="line-undo" class="btn btn-dark btn-medium" type="button"><span class="btn-label">되돌리기 <kbd>Z</kbd></span></button>
+                <button id="line-stop" class="btn btn-dark btn-medium" type="button"><span class="btn-label">마치기 <kbd>Esc</kbd></span></button>
+              </div>
+            </div>
+
+            <p class="list-caption">줄을 누르면 그 줄부터 다시 맞출 수 있어요.</p>
+            <ol id="line-list" class="sync-list"></ol>
+          </div>
+
+          <!-- Word mode -->
+          <div id="word-mode" hidden>
+            <div id="word-idle">
+              <p class="panel-sub">줄 시간을 맞춘 뒤, 단어나 글자가 <b>불릴 때마다</b> <kbd>Space</kbd>를 눌러 노래방처럼 맞춰요. 재생 속도를 늦추면 쉬워요.</p>
+              <div class="form-grid">
+                <span class="field-label">나누는 단위</span>
+                <div class="segmented small" role="radiogroup" aria-label="나누는 단위">
+                  <button class="seg" type="button" role="radio" data-unit="word" aria-checked="true">단어</button>
+                  <button class="seg" type="button" role="radio" data-unit="char" aria-checked="false">글자</button>
+                </div>
+                <label class="field-label" for="word-from">시작할 줄</label>
+                <select id="word-from" class="input select"></select>
+              </div>
+              <div class="btn-row">
+                <button id="word-start" class="btn btn-primary btn-large" type="button"><span class="btn-label">이 줄부터 재생하며 시작</span></button>
+              </div>
+              <p id="word-warning" class="hint warn" hidden></p>
+            </div>
+
+            <div id="word-live" class="live" hidden>
+              <p id="word-count" class="live-count"></p>
+              <p id="word-line" class="karaoke-line"></p>
+              <p class="live-label">다음 줄</p>
+              <p id="word-next" class="live-next small"></p>
+              <button id="word-tap" class="btn btn-primary btn-xlarge btn-block" type="button"><span class="btn-label">지금 불러요 <kbd>Space</kbd></span></button>
+              <div class="btn-row equal">
+                <button id="word-undo" class="btn btn-dark btn-medium" type="button"><span class="btn-label">되돌리기 <kbd>Z</kbd></span></button>
+                <button id="word-stop" class="btn btn-dark btn-medium" type="button"><span class="btn-label">마치기 <kbd>Esc</kbd></span></button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. Edit -->
+        <section id="step-edit" class="panel" aria-labelledby="edit-title" hidden>
+          <h1 id="edit-title" class="panel-title">시간 다듬기</h1>
+          <p class="panel-sub">▶로 그 줄부터 들어 보고, 시간을 고치세요. <b>지금</b>은 재생 중인 시간으로 바꿔요.</p>
+          <div class="toolbar">
+            <span class="field-label">전체 옮기기</span>
+            <button class="btn btn-dark btn-small" type="button" data-shift="-0.5">−0.5초</button>
+            <button class="btn btn-dark btn-small" type="button" data-shift="-0.1">−0.1초</button>
+            <button class="btn btn-dark btn-small" type="button" data-shift="0.1">+0.1초</button>
+            <button class="btn btn-dark btn-small" type="button" data-shift="0.5">+0.5초</button>
+            <label class="check"><input id="follow" type="checkbox" checked /> 재생 위치 따라가기</label>
+          </div>
+          <ol id="edit-list" class="edit-list"></ol>
+          <div class="panel-foot">
+            <button class="btn btn-primary btn-large" type="button" data-go="save"><span class="btn-label">다음: 저장</span></button>
+          </div>
+        </section>
+
+        <!-- 5. Save -->
+        <section id="step-save" class="panel" aria-labelledby="save-title" hidden>
+          <h1 id="save-title" class="panel-title">저장하기</h1>
+          <p class="panel-sub">.lrc는 음악 플레이어용 가사 파일, .srt는 영상 편집·재생용 자막이에요.</p>
+          <div class="form-grid">
+            <label class="field-label" for="save-name">파일 이름</label>
+            <input id="save-name" class="input" type="text" autocomplete="off" />
+            <label class="field-label" for="save-title-input">곡 제목 <span class="optional">(선택, .lrc에 기록)</span></label>
+            <input id="save-title-input" class="input" type="text" autocomplete="off" />
+            <label class="field-label" for="save-artist">가수 <span class="optional">(선택, .lrc에 기록)</span></label>
+            <input id="save-artist" class="input" type="text" autocomplete="off" />
+          </div>
+          <label class="check"><input id="save-words" type="checkbox" checked /> <span id="save-words-label">단어별 시간 넣기 (.lrc 가라오케)</span></label>
+          <div class="btn-row">
+            <button id="save-lrc" class="btn btn-primary btn-large" type="button"><span class="btn-label">.lrc 저장</span></button>
+            <button id="save-srt" class="btn btn-primary btn-large" type="button"><span class="btn-label">.srt 저장</span></button>
+          </div>
+          <div class="row-between preview-head">
+            <span class="field-label">미리보기</span>
+            <div class="segmented small" role="tablist" aria-label="미리볼 형식">
+              <button class="seg" type="button" role="tab" data-format="lrc" aria-selected="true">.lrc</button>
+              <button class="seg" type="button" role="tab" data-format="srt" aria-selected="false">.srt</button>
+            </div>
+          </div>
+          <pre id="save-preview" class="code-preview" tabindex="0"></pre>
+        </section>
+      </main>
+
+      <aside class="media" aria-label="노래와 미리보기">
+        <div id="media-empty" class="media-empty">
+          <span class="drop-icon" aria-hidden="true">♪</span>
+          <p>아직 노래가 없어요</p>
+        </div>
+        <div id="media-file" class="media-file" hidden>
+          <span class="file-badge" aria-hidden="true">♪</span>
+          <div>
+            <p id="media-file-name" class="media-name"></p>
+            <p class="hint">내 컴퓨터의 파일</p>
+          </div>
+        </div>
+        <div id="media-video" class="media-video" hidden></div>
+        <div class="lyric-preview" aria-live="off">
+          <p class="live-label">미리보기</p>
+          <p id="pv-current" class="pv-current"></p>
+          <p id="pv-next" class="pv-next"></p>
+        </div>
+        <div class="shortcuts">
+          <p class="live-label">단축키</p>
+          <dl>
+            <dt><kbd>K</kbd></dt><dd>재생 / 멈춤</dd>
+            <dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>3초 뒤로 / 앞으로</dd>
+            <dt><kbd>Space</kbd></dt><dd>싱크 중: 지금 시작</dd>
+            <dt><kbd>G</kbd> <kbd>Z</kbd></dt><dd>싱크 중: 간주 / 되돌리기</dd>
+          </dl>
+        </div>
+      </aside>
+    </div>
+
+    <footer class="playerbar" aria-label="재생 컨트롤">
+      <button id="pb-back" class="icon-btn" type="button" aria-label="3초 뒤로">−3</button>
+      <button id="pb-play" class="icon-btn play" type="button" aria-label="재생">▶</button>
+      <button id="pb-fwd" class="icon-btn" type="button" aria-label="3초 앞으로">+3</button>
+      <span id="pb-time" class="pb-time">00:00.00</span>
+      <input id="pb-seek" class="seek" type="range" min="0" max="0" step="0.01" value="0" aria-label="재생 위치" />
+      <span id="pb-duration" class="pb-time muted">00:00</span>
+      <label class="speed">속도
+        <select id="pb-rate" class="input select small">
+          <option value="0.5">0.5×</option>
+          <option value="0.75">0.75×</option>
+          <option value="1" selected>1×</option>
+          <option value="1.25">1.25×</option>
+        </select>
+      </label>
+    </footer>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
