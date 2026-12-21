@@ -500,3 +500,35 @@ kbd {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }
+
+/* ---------- About (what search engines and first-time visitors read) ---------- */
+h2, h3 { margin: 0; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.about {
+  display: grid;
+  gap: 20px;
+  max-width: 1200px;
+  margin: 56px auto 0;
+  padding: 40px 24px 24px;
+  border-top: 1px solid var(--line);
+  color: var(--body);
+}
+.about-intro { display: grid; gap: 10px; max-width: 760px; }
+.about-intro h2 { color: var(--text); font-size: 24px; line-height: 1.4; letter-spacing: -0.02em; }
+.about-heading { margin-top: 16px; color: var(--text); font-size: 18px; }
+.howto { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; counter-reset: howto; }
+.howto li { counter-increment: howto; display: grid; gap: 6px; padding: 18px; border-radius: 16px; background: var(--surface); font-size: 14px; }
+.howto li::before { content: counter(howto); display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--weak-bg); color: var(--weak-fg); font-size: 13px; font-weight: 700; }
+.howto b { font-size: 15px; }
+.faq { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.faq > div { padding: 18px 20px; border-radius: 16px; background: var(--surface); }
+.faq h3 { margin-bottom: 6px; color: var(--text); font-size: 15px; }
+.faq p { font-size: 14px; }
+@media (max-width: 900px) {
+  .howto { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .faq { grid-template-columns: 1fr; }
+}
+@media (max-width: 600px) {
+  .about { padding: 32px 12px 16px; }
+  .howto { grid-template-columns: 1fr; }
+}

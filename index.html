@@ -3,15 +3,59 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="노래를 들으며 줄이 시작될 때마다 키를 누르면 .lrc / .srt 자막이 만들어져요." />
+    <meta name="description" content="무료 온라인 자막 만들기. 노래를 들으며 줄이 시작될 때마다 Space를 누르면 .lrc 가사 파일과 .srt 자막이 만들어져요. 단어별 가라오케 싱크, 기존 자막 수정까지 설치·회원가입 없이 브라우저에서." />
     <meta name="theme-color" content="#101014" />
     <title>자막싱크 · 노래 들으며 자막 만들기</title>
+    <link rel="canonical" href="https://jamak-sync.vercel.app/" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="자막싱크" />
+    <meta property="og:locale" content="ko_KR" />
+    <meta property="og:url" content="https://jamak-sync.vercel.app/" />
+    <meta property="og:title" content="자막싱크 · 노래 들으며 자막 만들기" />
+    <meta property="og:description" content="노래를 들으며 Space만 누르면 .lrc / .srt 자막이 완성돼요. 단어별 가라오케 싱크와 시간 미세 조정까지, 무료로." />
+    <meta property="og:image" content="https://jamak-sync.vercel.app/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="자막싱크: 시간이 맞춰진 가사 줄 목록" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebApplication",
+            "name": "자막싱크",
+            "url": "https://jamak-sync.vercel.app/",
+            "image": "https://jamak-sync.vercel.app/og.png",
+            "description": "노래를 들으며 줄이 시작될 때마다 키를 누르면 시간이 맞춰진 .lrc 가사 파일과 .srt 자막이 만들어지는 무료 웹앱",
+            "applicationCategory": "MultimediaApplication",
+            "operatingSystem": "Web",
+            "inLanguage": "ko",
+            "isAccessibleForFree": true,
+            "offers": { "@type": "Offer", "price": "0", "priceCurrency": "KRW" }
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              { "@type": "Question", "name": "자막싱크는 무료인가요?", "acceptedAnswer": { "@type": "Answer", "text": "네, 무료예요. 회원가입이나 설치 없이 브라우저에서 바로 쓸 수 있어요." } },
+              { "@type": "Question", "name": "음악 파일이나 가사가 서버로 올라가나요?", "acceptedAnswer": { "@type": "Answer", "text": "아니요. 음악 파일과 가사는 내 브라우저 안에서만 쓰이고 어디에도 보내지 않아요. 유튜브 링크를 쓰면 영상 재생만 유튜브 플레이어가 맡아요." } },
+              { "@type": "Question", "name": ".lrc와 .srt는 어떻게 다른가요?", "acceptedAnswer": { "@type": "Answer", "text": ".lrc는 음악 플레이어에서 가사를 띄우는 가사 파일이고, .srt는 영상 편집 프로그램과 동영상 플레이어에서 쓰는 자막 파일이에요. 자막싱크는 둘 다 저장할 수 있어요." } },
+              { "@type": "Question", "name": "유튜브 영상으로도 만들 수 있나요?", "acceptedAnswer": { "@type": "Answer", "text": "네. 유튜브 링크를 붙여넣으면 페이지 안에서 재생하면서 싱크를 맞출 수 있어요. 시간은 음악 파일을 쓸 때 더 정확해요." } },
+              { "@type": "Question", "name": "노래방처럼 단어마다 시간을 맞출 수 있나요?", "acceptedAnswer": { "@type": "Answer", "text": "네. 줄 시간을 맞춘 뒤 단어별 싱크에서 단어나 글자가 불릴 때마다 Space를 누르면, 단어별 시간이 들어간 가라오케 형식 .lrc로 저장돼요." } },
+              { "@type": "Question", "name": "이미 만든 자막 파일을 고칠 수 있나요?", "acceptedAnswer": { "@type": "Answer", "text": "네. .lrc, .srt, .vtt 파일을 열어 시간을 다듬고 다시 저장할 수 있어요." } }
+            ]
+          }
+        ]
+      }
+    </script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
   </head>
   <body>
     <header class="topbar">
-      <div class="brand"><span class="brand-mark" aria-hidden="true"></span><span>자막싱크</span></div>
+      <h1 class="brand"><span class="brand-mark" aria-hidden="true"></span><span>자막싱크</span><span class="visually-hidden"> · 노래 들으며 자막 만들기</span></h1>
       <p class="privacy">가사와 음악 파일은 이 브라우저 밖으로 나가지 않아요</p>
       <button id="reset" class="btn btn-ghost btn-small" type="button">새로 시작</button>
     </header>
@@ -28,7 +72,7 @@
       <main class="work">
         <!-- 1. Song -->
         <section id="step-song" class="panel" aria-labelledby="song-title">
-          <h1 id="song-title" class="panel-title">노래를 넣어 주세요</h1>
+          <h2 id="song-title" class="panel-title">노래를 넣어 주세요</h2>
           <p class="panel-sub">내 음악 파일을 올리거나 유튜브 링크를 붙여넣어요.</p>
 
           <label id="drop" class="drop">
@@ -56,7 +100,7 @@
 
         <!-- 2. Lyrics -->
         <section id="step-lyrics" class="panel" aria-labelledby="lyrics-title" hidden>
-          <h1 id="lyrics-title" class="panel-title">가사를 붙여넣어 주세요</h1>
+          <h2 id="lyrics-title" class="panel-title">가사를 붙여넣어 주세요</h2>
           <p class="panel-sub">한 줄에 한 소절씩. 원문·발음·번역이 섞여 있으면 자동으로 나눠요.</p>
 
           <textarea id="lyrics-text" class="textarea" rows="10" spellcheck="false" placeholder="한 줄에 한 소절씩 붙여넣어 주세요"></textarea>
@@ -91,7 +135,7 @@
         <!-- 3. Sync -->
         <section id="step-sync" class="panel" aria-labelledby="sync-title" hidden>
           <div class="row-between">
-            <h1 id="sync-title" class="panel-title">싱크 맞추기</h1>
+            <h2 id="sync-title" class="panel-title">싱크 맞추기</h2>
             <div class="segmented small" role="tablist" aria-label="싱크 방식">
               <button id="tab-line" class="seg" type="button" role="tab" aria-selected="true">줄 단위</button>
               <button id="tab-word" class="seg" type="button" role="tab" aria-selected="false">단어별</button>
@@ -162,7 +206,7 @@
 
         <!-- 4. Edit -->
         <section id="step-edit" class="panel" aria-labelledby="edit-title" hidden>
-          <h1 id="edit-title" class="panel-title">시간 다듬기</h1>
+          <h2 id="edit-title" class="panel-title">시간 다듬기</h2>
           <p class="panel-sub">▶로 그 줄부터 들어 보고, 시간을 고치세요. <b>지금</b>은 재생 중인 시간으로 바꿔요.</p>
           <div class="toolbar">
             <span class="field-label">전체 옮기기</span>
@@ -180,7 +224,7 @@
 
         <!-- 5. Save -->
         <section id="step-save" class="panel" aria-labelledby="save-title" hidden>
-          <h1 id="save-title" class="panel-title">저장하기</h1>
+          <h2 id="save-title" class="panel-title">저장하기</h2>
           <p class="panel-sub">.lrc는 음악 플레이어용 가사 파일, .srt는 영상 편집·재생용 자막이에요.</p>
           <div class="form-grid">
             <label class="field-label" for="save-name">파일 이름</label>
@@ -235,6 +279,31 @@
         </div>
       </aside>
     </div>
+
+    <section class="about" aria-labelledby="about-title">
+      <div class="about-intro">
+        <h2 id="about-title">자막싱크로 노래 자막을 쉽게 만들어요</h2>
+        <p>자막싱크는 노래를 들으며 가사 자막을 만드는 무료 웹사이트예요. 가사를 붙여넣고 노래를 들으면서 줄이 시작될 때마다 <kbd>Space</kbd>를 누르면, 시간이 맞춰진 <b>.lrc 가사 파일</b>과 <b>.srt 자막 파일</b>이 만들어져요. 좋아하는 노래의 가사 싱크를 맞추거나, 영상에 넣을 노래 자막을 만들 때 써 보세요.</p>
+      </div>
+
+      <h2 class="about-heading">사용 방법</h2>
+      <ol class="howto">
+        <li><b>노래 넣기</b><span>내 음악 파일을 올리거나 유튜브 링크를 붙여넣어요.</span></li>
+        <li><b>가사 붙여넣기</b><span>원문·발음·번역이 섞인 가사도 자동으로 나눠요. 쓸 가사를 고르면 돼요.</span></li>
+        <li><b>싱크 맞추기</b><span>줄이 시작될 때 <kbd>Space</kbd>, 간주는 <kbd>G</kbd>, 잘못 눌렀으면 <kbd>Z</kbd>. 단어별(가라오케) 싱크도 돼요.</span></li>
+        <li><b>다듬고 저장하기</b><span>틀린 시간을 0.1초 단위로 고치고 .lrc 또는 .srt로 저장해요.</span></li>
+      </ol>
+
+      <h2 class="about-heading">자주 묻는 질문</h2>
+      <div class="faq">
+        <div><h3>자막싱크는 무료인가요?</h3><p>네, 무료예요. 회원가입이나 설치 없이 브라우저에서 바로 쓸 수 있어요.</p></div>
+        <div><h3>음악 파일이나 가사가 서버로 올라가나요?</h3><p>아니요. 음악 파일과 가사는 내 브라우저 안에서만 쓰이고 어디에도 보내지 않아요. 유튜브 링크를 쓰면 영상 재생만 유튜브 플레이어가 맡아요.</p></div>
+        <div><h3>.lrc와 .srt는 어떻게 다른가요?</h3><p>.lrc는 음악 플레이어에서 가사를 띄우는 가사 파일이고, .srt는 영상 편집 프로그램과 동영상 플레이어에서 쓰는 자막 파일이에요. 자막싱크는 둘 다 저장할 수 있어요.</p></div>
+        <div><h3>유튜브 영상으로도 만들 수 있나요?</h3><p>네. 유튜브 링크를 붙여넣으면 페이지 안에서 재생하면서 싱크를 맞출 수 있어요. 시간은 음악 파일을 쓸 때 더 정확해요.</p></div>
+        <div><h3>노래방처럼 단어마다 시간을 맞출 수 있나요?</h3><p>네. 줄 시간을 맞춘 뒤 단어별 싱크에서 단어나 글자가 불릴 때마다 Space를 누르면, 단어별 시간이 들어간 가라오케 형식 .lrc로 저장돼요.</p></div>
+        <div><h3>이미 만든 자막 파일을 고칠 수 있나요?</h3><p>네. .lrc, .srt, .vtt 파일을 열어 시간을 다듬고 다시 저장할 수 있어요.</p></div>
+      </div>
+    </section>
 
     <footer class="playerbar" aria-label="재생 컨트롤">
       <button id="pb-back" class="icon-btn" type="button" aria-label="3초 뒤로">−3</button>
