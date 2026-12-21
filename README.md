@@ -32,3 +32,8 @@ npm run build    # dist/ (Vercel은 Vite 프로젝트로 자동 인식)
 - `src/lyrics/model.ts`: 줄·단어 데이터, 단어 나누기
 - `src/player.ts`: 파일/유튜브 플레이어 공통 인터페이스
 - `src/main.ts`: 화면
+
+## 배포
+
+GitHub `main` 브랜치에 push하면 Vercel이 자동으로 배포해요: https://lyric-sync-rosy.vercel.app
+다른 브랜치를 push하면 미리보기 주소가 따로 만들어져요.
